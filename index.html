@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ηλεκτρονικό Βιβλίο Χορωδίας</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <h1>Ηλεκτρονικό Βιβλίο Χορωδίας</h1>
+    </header>
+    <main>
+        
+        <section id="phase-1">
+            <h2>Εισαγωγή Στοιχείων Χορωδού</h2>
+            <form id="chorist-form">
+                <div class="chorist-data">
+                    <label for="school-year">Σχολικό Έτος:</label>
+                    <select id="school-year"></select>
+
+                    <label for="full-name">Ονοματεπώνυμο:</label>
+                    <input type="text" id="full-name" required>
+
+                    <label for="grade">Τάξη:</label>
+                    <input type="text" id="grade" required>
+
+                    <label for="section">Τμήμα:</label>
+                    <input type="text" id="section">
+
+                    <label for="voice-type">Κατηγορία Φωνής:</label>
+                    <div class="voice-type" id="voice-type-container">
+                        <input type="checkbox" id="soprano">
+                        <label for="soprano">Σοπράνο</label>
+                        <input type="checkbox" id="alto">
+                        <label for="alto">Άλτο</label>
+                    </div>
+
+                    <label for="rating">Βαθμολογία Φωνής:</label>
+                    <input type="number" id="rating" min="1" max="10" required>
+                    
+                    <label for="solo">Σόλο:</label>
+                    <div class="solo-container">
+                        <input type="checkbox" id="solo">
+                    </div>
+
+                    <label for="notes">Παρατηρήσεις:</label>
+                    <textarea id="notes"></textarea>
+                </div>
+                
+                <div class="form-buttons">
+                    <button type="submit" id="save-btn">Αποθήκευση</button>
+                    <button type="button" id="clear-form-btn">Καθαρισμός Φόρμας</button>
+                </div>
+                
+                <div class="bottom-buttons-container">
+                    <label for="import-csv" class="custom-file-upload">Εισαγωγή από CSV</label>
+                    <input type="file" id="import-csv" accept=".csv">
+                    <button type="button" id="export-btn">Εξαγωγή σε CSV</button>
+                    <button type="button" id="go-to-list-btn">Προβολή Λίστας</button>
+                </div>
+            </form>
+        </section>
+
+        <section id="phase-2" class="hidden">
+            <h2>Λίστα Χορωδών</h2>
+            <div class="search-container">
+                <input type="text" id="search-name-input" placeholder="Αναζήτηση με Ονοματεπώνυμο...">
+                <div class="search-group">
+                    <input type="text" id="search-grade-input" placeholder="Τάξη (π.χ. Α, Β)">
+                    <input type="text" id="search-section-input" placeholder="Τμήμα (π.χ. 1, 2)">
+                </div>
+                <select id="search-voice-type">
+                    <option value="">Είδος Φωνής / Σόλο</option>
+                    <option value="soprano">Σοπράνο</option>
+                    <option value="alto">Άλτο</option>
+                    <option value="solo">Σόλο</option>
+                </select>
+                <input type="number" id="search-rating-input" placeholder="Βαθμολογία">
+                <button id="search-btn">Αναζήτηση</button>
+            </div>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Α/Α</th>
+                            <th>Ονοματεπώνυμο</th>
+                            <th>Τάξη</th>
+                            <th>Τμήμα</th>
+                            <th>Σοπράνο</th>
+                            <th>Άλτο</th>
+                            <th>Βαθμολογία Φωνής</th>
+                            <th>Σόλο</th>
+                            <th>Παρατηρήσεις</th>
+                            <th>Ενέργειες</th>
+                        </tr>
+                    </thead>
+                    <tbody id="table-body"></tbody>
+                </table>
+            </div>
+            <div class="page-buttons">
+                <button id="go-to-form-btn">Επιστροφή στη Φόρμα</button>
+                <button id="export-excel-btn-direct">Εξαγωγή σε Excel (.xls)</button>
+            </div>
+        </section>
+
+        </main>
+
+    <script src="script.js"></script>
+</body>
+</html>
