@@ -2,12 +2,9 @@ document.addEventListener('DOMContentLoaded', () => {
     // Κουμπιά εναλλαγής φάσεων
     const phase1Section = document.getElementById('phase-1');
     const phase2Section = document.getElementById('phase-2');
-    // const phase3Section = document.getElementById('phase-3'); // ΚΑΤΑΡΓΗΘΗΚΕ
 
     const goToFormBtn = document.getElementById('go-to-form-btn');
     const goToListBtn = document.getElementById('go-to-list-btn');
-    // const goToWordBtn = document.getElementById('go-to-word-btn'); // ΑΝΤΙΚΑΤΑΣΤΑΘΗΚΕ
-    // const goToFormFromWordBtn = document.getElementById('go-to-form-from-word-btn'); // ΚΑΤΑΡΓΗΘΗΚΕ
 
     // Φόρμα και στοιχεία της
     const choristForm = document.getElementById('chorist-form');
@@ -15,7 +12,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const gradeInput = document.getElementById('grade');
     const sectionInput = document.getElementById('section');
     const sopranoCheckbox = document.getElementById('soprano');
-    const altoCheckbox = document.getElementById('alto'); // ΔΙΟΡΘΩΣΗ: Αφαίρεση διπλής εκχώρησης document
+    const altoCheckbox = document.getElementById('alto');
     const ratingInput = document.getElementById('rating');
     const soloCheckbox = document.getElementById('solo');
     const notesTextarea = document.getElementById('notes');
@@ -27,7 +24,6 @@ document.addEventListener('DOMContentLoaded', () => {
     // Κουμπιά Εξαγωγής/Εισαγωγής
     const exportBtn = document.getElementById('export-btn');
     const importInput = document.getElementById('import-csv');
-    // const createWordBtn = document.getElementById('create-word-btn'); // ΚΑΤΑΡΓΗΘΗΚΕ
     // Νέο κουμπί στην Phase 2 για άμεση εξαγωγή Excel
     const exportExcelBtnDirect = document.getElementById('export-excel-btn-direct'); 
 
@@ -79,23 +75,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // ΚΑΤΑΡΓΗΘΗΚΕ Η ΛΟΓΙΚΗ ΕΝΑΛΛΑΓΗΣ ΣΤΗ PHASE 3
-    /*
-    if (goToWordBtn) {
-        goToWordBtn.addEventListener('click', () => {
-            phase2Section.classList.add('hidden');
-            phase3Section.classList.remove('hidden');
-        });
-    }
-
-    if (goToFormFromWordBtn) {
-        goToFormFromWordBtn.addEventListener('click', () => {
-            phase3Section.classList.add('hidden');
-            phase1Section.classList.remove('hidden');
-        });
-    }
-    */
-
     // Φάση 1: Αποθήκευση Δεδομένων
     if (choristForm) {
         choristForm.addEventListener('submit', (e) => {
@@ -115,7 +94,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (editingIndex > -1) {
                 choristData[editingIndex] = newChorist;
                 editingIndex = -1;
-                document.getElementById('save-btn').textContent = 'Αποθήκευση'; // ΔΙΟΡΘΩΣΗ: Γίνεται πάλι "Αποθήκευση" μετά την ενημέρωση
+                document.getElementById('save-btn').textContent = 'Αποθήκευση';
             } else {
                 choristData.push(newChorist);
             }
@@ -276,8 +255,16 @@ document.addEventListener('DOMContentLoaded', () => {
             const deleteButton = document.createElement('button');
             deleteButton.innerHTML = '&#x2715;';
             deleteButton.classList.add('icon-btn', 'delete-btn');
-            deleteButton.onclick = () => deleteChorist(chorist, index);
+            // Αυτό είναι το κουμπί ΠΡΟΣΩΡΙΝΗΣ Διαγραφής (μεταφορά στα deletedChorists)
+            deleteButton.onclick = () => deleteChorist(chorist); // ΔΙΟΡΘΩΣΗ: Περνάμε το αντικείμενο, όχι τον δείκτη του φιλτραρισμένου πίνακα
             actionsCell.appendChild(deleteButton);
+
+            // ΝΕΟ: Κουμπί ΟΡΙΣΤΙΚΗΣ Διαγραφής (κάδος)
+            const permanentDeleteButton = document.createElement('button');
+            permanentDeleteButton.innerHTML = '&#x1F5D1;'; // Σύμβολο κάδου
+            permanentDeleteButton.classList.add('icon-btn', 'permanent-delete-btn');
+            permanentDeleteButton.onclick = () => permanentlyDeleteChorist(chorist); // ΔΙΟΡΘΩΣΗ: Περνάμε το αντικείμενο, όχι τον δείκτη του φιλτραρισμένου πίνακα
+            actionsCell.appendChild(permanentDeleteButton);
         });
     }
 
@@ -326,15 +313,42 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // Φάση 2: Λειτουργία Διαγραφής
-    function deleteChorist(chorist, index) {
-        if (confirm(`Είστε σίγουροι ότι θέλετε να διαγράψετε προσωρινά τον/την ${chorist.fullName};`)) {
-            const deleted = choristData.splice(index, 1)[0];
-            deletedChorists.push(deleted);
-            saveData();
-            renderTable();
+    // Φάση 2: Λειτουργία Προσωρινής Διαγραφής (μεταφορά στο deletedChorists)
+    function deleteChorist(choristToDelete) {
+        if (confirm(`Είστε σίγουροι ότι θέλετε να διαγράψετε προσωρινά τον/την ${choristToDelete.fullName};`)) {
+            // Βρίσκουμε τον πραγματικό δείκτη
+            const indexInMainArray = choristData.findIndex(c => c === choristToDelete);
+        
+            if (indexInMainArray > -1) {
+                 const deleted = choristData.splice(indexInMainArray, 1)[0];
+                 deletedChorists.push(deleted);
+                 saveData();
+                 
+                 // Επαναδημιουργία του πίνακα διατηρώντας το τρέχον φίλτρο
+                 const filteredData = filterTable(); 
+                 renderTable(filteredData);
+            }
         }
     }
+    
+    // Φάση 2: Λειτουργία Οριστικής Διαγραφής (ΑΦΑΙΡΕΣΗ από το choristData)
+    function permanentlyDeleteChorist(choristToDelete) {
+        if (confirm(`ΕΙΣΤΕ ΣΙΓΟΥΡΟΙ; Αυτή η ενέργεια ΔΕΝ αναιρείται. Θέλετε να διαγράψετε οριστικά τον/την ${choristToDelete.fullName};`)) {
+            // Βρίσκουμε τον πραγματικό δείκτη στο ΑΦΙΛΤΡΑΡΙΣΤΟ choristData
+            const indexInMainArray = choristData.findIndex(c => c === choristToDelete);
+
+            if (indexInMainArray > -1) {
+                // Διαγραφή του χορωδού από τον πίνακα ενεργών χορωδών (choristData)
+                choristData.splice(indexInMainArray, 1); 
+                saveData(); // Αποθήκευση στον localStorage
+                
+                // Επαναδημιουργία του πίνακα διατηρώντας το τρέχον φίλτρο
+                const filteredData = filterTable(); 
+                renderTable(filteredData); // Επαναδημιουργία του πίνακα με τα φίλτρα
+            }
+        }
+    }
+
 
     // Φάση 2: Επεξεργασία χορωδού
     function editChorist(chorist, index) {
@@ -348,7 +362,9 @@ document.addEventListener('DOMContentLoaded', () => {
         soloCheckbox.checked = chorist.solo;
         notesTextarea.value = chorist.notes;
 
-        editingIndex = index;
+        // Βρίσκουμε τον πραγματικό δείκτη στον κύριο πίνακα για την επεξεργασία
+        editingIndex = choristData.findIndex(c => c.fullName === chorist.fullName && c.grade === chorist.grade); // Επειδή ο index που περνιέται εδώ μπορεί να είναι του φιλτραρισμένου πίνακα
+
         document.getElementById('save-btn').textContent = 'Ενημέρωση';
 
         // Μεταφορά στη φάση 1
