@@ -248,6 +248,17 @@ th {
     background-color: #f8d7da;
 }
 
+/* ΝΕΟ: Στυλ για το κουμπί Οριστικής Διαγραφής (Κάδος) */
+.permanent-delete-btn {
+    color: #6c757d; /* Γκρι χρώμα */
+    margin-left: 5px;
+    font-size: 14px; /* Ελαφρώς μικρότερο μέγεθος για το σύμβολο */
+}
+
+.permanent-delete-btn:hover {
+    background-color: #e2e6ea;
+}
+
 /* Κουμπιά σελίδας λίστας (phase-2) */
 .page-buttons {
     display: flex;
